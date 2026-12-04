@@ -1,17 +1,4 @@
-interface j {
-  id: number;
-  t: string;
-  c: string;
-  portais: string[];
-  loc: string;
-  tipo: string;
-  score: number;
-  stack: string[];
-  why: string;
-  url: string;
-  status: string;
-  mod?: undefined;
-}
+import { JOBS } from "../data/mockData";
 
 const JobRankingPage = () => {
   return (
@@ -88,7 +75,11 @@ const JobRankingPage = () => {
         </div>
 
         <div className="split">
-          <div className="list" id="list"></div>
+          <div className="list" id="list">
+            {JOBS.map((element) => (
+              <div></div>
+            ))}
+          </div>
         </div>
       </div>
       <div id="v-pipe" hidden></div>
