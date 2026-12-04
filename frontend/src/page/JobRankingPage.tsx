@@ -1,3 +1,18 @@
+interface j {
+  id: number;
+  t: string;
+  c: string;
+  portais: string[];
+  loc: string;
+  tipo: string;
+  score: number;
+  stack: string[];
+  why: string;
+  url: string;
+  status: string;
+  mod?: undefined;
+}
+
 const JobRankingPage = () => {
   return (
     <div className="wrap">
