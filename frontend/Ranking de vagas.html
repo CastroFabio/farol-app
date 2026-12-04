@@ -1,0 +1,2092 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Ranking de vagas</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap"
+    />
+    <style>
+      :root {
+        --red: #b3261e;
+        --bg: #eef1f3;
+        --surface: #fff;
+        --ink: #16222c;
+        --muted: #5d6b77;
+        --line: #d9dfe4;
+        --accent: #0c6a5d;
+        --accent-ink: #fff;
+        --hi: #0c6a5d;
+        --mid: #a86a00;
+        --lo: #8a4a4a;
+        --chip: #e4ebee;
+        --warn: #fbeed2;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --red: #f08a84;
+          --bg: #101820;
+          --surface: #18222c;
+          --ink: #e8eef2;
+          --muted: #93a3af;
+          --line: #2a3743;
+          --accent: #4cc3af;
+          --accent-ink: #06211c;
+          --hi: #4cc3af;
+          --mid: #e0a43a;
+          --lo: #d08a8a;
+          --chip: #223340;
+          --warn: #3a2f14;
+        }
+      }
+      :root[data-theme="dark"] {
+        --red: #f08a84;
+        --bg: #101820;
+        --surface: #18222c;
+        --ink: #e8eef2;
+        --muted: #93a3af;
+        --line: #2a3743;
+        --accent: #4cc3af;
+        --accent-ink: #06211c;
+        --hi: #4cc3af;
+        --mid: #e0a43a;
+        --lo: #d08a8a;
+        --chip: #223340;
+        --warn: #3a2f14;
+      }
+      html {
+        color-scheme: light dark;
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.5 "Schibsted Grotesk",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px 16px 56px;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      h1 {
+        font-size: 26px;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      nav {
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+      }
+      nav a {
+        padding: 8px 12px;
+        color: var(--muted);
+        text-decoration: none;
+        white-space: nowrap;
+        font-weight: 500;
+        border-bottom: 2px solid transparent;
+      }
+      nav a[aria-current] {
+        color: var(--ink);
+        border-color: var(--accent);
+      }
+      .filters {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        margin-bottom: 12px;
+      }
+      .filters .search {
+        grid-column: 1/-1;
+      }
+      label {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 500;
+      }
+      input,
+      select {
+        font: inherit;
+        color: var(--ink);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        min-height: 38px;
+        width: 100%;
+      }
+      input[type="range"] {
+        padding: 0;
+        accent-color: var(--accent);
+        min-height: 38px;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
+      }
+      .tab {
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 5px 12px;
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .tab[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+      }
+      .count {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .list {
+        display: grid;
+        gap: 10px;
+      }
+      .card {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+      }
+      .score {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 2px;
+        border-right: 1px solid var(--line);
+        padding-right: 12px;
+      }
+      .score b {
+        font-size: 38px;
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -0.04em;
+      }
+      .score span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .hi b {
+        color: var(--hi);
+      }
+      .mid b {
+        color: var(--mid);
+      }
+      .lo b {
+        color: var(--lo);
+      }
+      .body h2 {
+        font-size: 17px;
+        margin: 0;
+        line-height: 1.3;
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+        margin: 2px 0 8px;
+      }
+      .badges,
+      .stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
+      }
+      .badge {
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 1px 7px;
+      }
+      .chip {
+        font-size: 12px;
+        background: var(--chip);
+        border-radius: 4px;
+        padding: 2px 8px;
+      }
+      .why {
+        font-size: 14px;
+        margin: 0 0 10px;
+        max-width: 68ch;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .btn {
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 6px 11px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn:hover {
+        background: var(--chip);
+      }
+      .btn.p {
+        background: var(--accent);
+        color: var(--accent-ink);
+        border-color: var(--accent);
+      }
+      .btn.on {
+        border-color: var(--accent);
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .btn.d {
+        margin-left: auto;
+        color: var(--lo);
+      }
+      .tag {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .empty {
+        text-align: center;
+        padding: 40px 16px;
+        color: var(--muted);
+        background: var(--surface);
+        border: 1px dashed var(--line);
+        border-radius: 10px;
+      }
+      .toast {
+        z-index: 30;
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+        background: var(--ink);
+        color: var(--bg);
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 14px;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .toast button {
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .toast[hidden] {
+        display: none;
+      }
+      .card {
+        cursor: pointer;
+      }
+      .card.sel {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .detail[hidden] {
+        display: none;
+      }
+      .detail {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(520px, 100vw);
+        z-index: 20;
+        background: var(--surface);
+        border-left: 1px solid var(--line);
+        box-shadow: -8px 0 24px rgba(0, 0, 0, 0.14);
+        overflow: auto;
+        padding: calc(14px + env(safe-area-inset-top, 0px)) 16px
+          calc(24px + env(safe-area-inset-bottom, 0px));
+      }
+      .detail .dh {
+        margin-bottom: 12px;
+      }
+      .detail .top {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        margin-bottom: 6px;
+      }
+      .detail .top .score {
+        flex-direction: column;
+        align-items: center;
+      }
+      .detail h2 {
+        font-size: 20px;
+        margin: 0;
+        line-height: 1.3;
+      }
+      .detail h3 {
+        font-size: 15px;
+        margin: 20px 0 8px;
+      }
+      .detail h4 {
+        font-size: 13px;
+        margin: 0 0 4px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .detail ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .detail .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin-bottom: 10px;
+      }
+      .detail p {
+        margin: 0 0 8px;
+      }
+      .al li {
+        background: var(--chip);
+        border-radius: 6px;
+        padding: 7px 10px;
+        font-size: 14px;
+      }
+      .al li.w {
+        background: var(--warn);
+      }
+      .links li {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+      .links .host {
+        color: var(--muted);
+        font-size: 13px;
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .desc {
+        max-width: 68ch;
+        font-size: 14.5px;
+      }
+      mark {
+        background: color-mix(in srgb, var(--accent) 22%, transparent);
+        color: inherit;
+        border-radius: 3px;
+        padding: 0 2px;
+      }
+      textarea {
+        font: inherit;
+        color: var(--ink);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px 10px;
+        width: 100%;
+        resize: vertical;
+      }
+      .dact {
+        margin-top: 18px;
+      }
+      .sec {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .sec h2 {
+        font-size: 18px;
+        margin: 0 0 2px;
+      }
+      .sec h3 {
+        font-size: 15px;
+        margin: 18px 0 2px;
+      }
+      .sec .hd {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .alert {
+        background: var(--warn);
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+      .plat {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 16px;
+        align-items: baseline;
+        padding: 10px 0;
+        border-top: 1px solid var(--line);
+      }
+      .plat b {
+        min-width: 100px;
+      }
+      .plat .st {
+        font-weight: 600;
+        font-size: 14px;
+        min-width: 170px;
+      }
+      .st.ok {
+        color: var(--hi);
+      }
+      .st.bad {
+        color: var(--lo);
+      }
+      .plat .addrow {
+        flex-basis: 100%;
+      }
+      .addrow {
+        display: flex;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .addrow input {
+        flex: 1;
+        min-width: 0;
+      }
+      .log {
+        list-style: none;
+        margin: 6px 0 0;
+        padding: 0;
+        font-size: 13px;
+        color: var(--muted);
+        display: grid;
+        gap: 3px;
+      }
+      .cg {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 4px 28px;
+        margin-bottom: 6px;
+      }
+      .wt {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        font-size: 14px;
+        color: var(--ink);
+        margin: 8px 0;
+      }
+      .wt span {
+        width: 110px;
+      }
+      .wt input {
+        flex: 1;
+        min-width: 0;
+      }
+      .wt output {
+        width: 22px;
+        text-align: right;
+        font-weight: 600;
+      }
+      .tg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      .tg .chip {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .tg .chip button {
+        background: none;
+        border: 0;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        padding: 0 2px;
+      }
+      .wrap.wide {
+        max-width: 1240px;
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+      }
+      .col {
+        background: var(--chip);
+        border-radius: 10px;
+        padding: 10px;
+        display: grid;
+        gap: 8px;
+      }
+      .col > h2 {
+        font-size: 14px;
+        margin: 2px 2px 4px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .col .n {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      .pc {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 10px;
+        display: grid;
+        gap: 7px;
+      }
+      .pc h3 {
+        font-size: 15px;
+        margin: 0;
+        line-height: 1.3;
+      }
+      .pc .meta {
+        margin: 0;
+      }
+      .when {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .tagw {
+        font-size: 12px;
+        background: var(--warn);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-weight: 600;
+        width: fit-content;
+      }
+      .none {
+        color: var(--muted);
+        font-size: 13px;
+        padding: 10px;
+        text-align: center;
+      }
+      .pc select {
+        min-height: 34px;
+        padding: 5px 8px;
+      }
+      .pc.sel {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent);
+      }
+      .cbtn {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        font-weight: 700;
+        color: var(--ink);
+        text-align: left;
+        cursor: pointer;
+        display: flex;
+        gap: 6px;
+        width: 100%;
+      }
+      .tools {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .pbody {
+        display: grid;
+        gap: 7px;
+      }
+      .ph {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: grab;
+      }
+      .ph h3 {
+        flex: 1;
+        min-width: 0;
+      }
+      .cmp {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .ico {
+        background: none;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        width: 26px;
+        height: 26px;
+        color: var(--muted);
+        cursor: pointer;
+        font: inherit;
+        line-height: 1;
+        padding: 0;
+      }
+      .ico:hover {
+        background: var(--chip);
+        color: var(--ink);
+      }
+      .pc.drag {
+        opacity: 0.45;
+      }
+      .col {
+        min-height: 120px;
+      }
+      .col.over {
+        outline: 2px dashed var(--accent);
+        outline-offset: -2px;
+      }
+      .sk li {
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 14px;
+      }
+      .sk li.own {
+        background: color-mix(in srgb, var(--hi) 20%, transparent);
+      }
+      .sk li.miss {
+        background: color-mix(in srgb, var(--red) 20%, transparent);
+      }
+      mark.r {
+        background: color-mix(in srgb, var(--red) 24%, transparent);
+      }
+      @media (max-width: 899px) {
+        .board {
+          display: flex;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+        }
+        .col {
+          flex: 0 0 82%;
+          scroll-snap-align: start;
+        }
+      }
+      @media (min-width: 900px) {
+        .wrap.open {
+          max-width: 1240px;
+        }
+      }
+      @media (max-width: 520px) {
+        .detail .two {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          grid-template-columns: 1fr;
+        }
+        .score {
+          flex-direction: row;
+          align-items: baseline;
+          gap: 8px;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 0 0 8px;
+        }
+        .btn.d {
+          margin-left: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1 id="h1">Ranking de vagas</h1>
+        <span class="sub" id="sub"></span>
+      </header>
+      <nav aria-label="Páginas">
+        <a href="#ranking" aria-current="page">Ranking</a
+        ><a href="#candidaturas">Candidaturas</a
+        ><a href="#configuracoes">Configurações</a>
+      </nav>
+
+      <div id="v-rank">
+        <section class="filters" aria-label="Filtros">
+          <label class="search"
+            >Buscar<input
+              id="q"
+              type="search"
+              placeholder="Título, empresa ou tecnologia"
+          /></label>
+          <label
+            >Modalidade<select id="mod">
+              <option value="">Todas</option>
+              <option>Remoto</option>
+              <option>Híbrido</option>
+              <option>Niterói</option>
+              <option>Rio de Janeiro</option>
+            </select></label
+          >
+          <label
+            >Tipo<select id="tipo">
+              <option value="">Todos</option>
+              <option>Estágio</option>
+              <option>Júnior</option>
+            </select></label
+          >
+          <label
+            >Portal<select id="portal">
+              <option value="">Todos</option>
+              <option>LinkedIn</option>
+              <option>Gupy</option>
+              <option>Indeed</option>
+              <option>Vagas.com</option>
+              <option>Catho</option>
+              <option>Programathor</option>
+            </select></label
+          >
+          <label
+            >Nota mínima da IA: <span id="minv">0</span
+            ><input id="min" type="range" min="0" max="100" step="5" value="0"
+          /></label>
+        </section>
+
+        <div class="tabs">
+          <button class="tab" data-view="fila" aria-pressed="true">Fila</button>
+          <button class="tab" data-view="salva" aria-pressed="false">
+            Salvas
+          </button>
+          <button class="tab" data-view="aplicada" aria-pressed="false">
+            Aplicadas
+          </button>
+          <span class="count" id="count"></span>
+        </div>
+
+        <div class="split"><div class="list" id="list"></div></div>
+      </div>
+      <div id="v-pipe" hidden></div>
+      <div id="v-cfg" hidden>
+        <section id="cfg-coleta"></section>
+        <section id="cfg-crit"></section>
+      </div>
+    </div>
+    <aside
+      class="detail"
+      id="detail"
+      hidden
+      aria-label="Detalhe da vaga"
+    ></aside>
+    <div class="toast" id="toast" hidden role="status">
+      <span id="tmsg"></span><button id="undo">Desfazer</button>
+    </div>
+
+    <script>
+      var JOBS = [
+        {
+          id: 1,
+          t: "Desenvolvedor Backend Júnior",
+          c: "Nuvem Fluxo",
+          portais: ["LinkedIn", "Gupy"],
+          loc: "Remoto",
+          tipo: "Júnior",
+          score: 92,
+          stack: ["Python", "FastAPI", "PostgreSQL", "Docker"],
+          why: "Stack idêntica à do seu perfil e aceita júnior com projetos próprios. Salário informado e processo curto.",
+          url: "https://example.com/1",
+          status: "nova",
+        },
+        {
+          id: 2,
+          t: "Estágio em Engenharia de Dados",
+          c: "Baía Analytics",
+          portais: ["Gupy"],
+          loc: "Niterói, RJ · Híbrido",
+          mod: "Niterói",
+          tipo: "Estágio",
+          score: 88,
+          stack: ["SQL", "Python", "Airflow"],
+          why: "Vaga na sua cidade, 3 dias presenciais. Pede SQL e Python, que você já tem. Airflow é aprendizado rápido.",
+          url: "https://example.com/2",
+          status: "nova",
+        },
+        {
+          id: 3,
+          t: "Desenvolvedor Full Stack Júnior",
+          c: "Carioca Pay",
+          portais: ["LinkedIn", "Indeed", "Vagas.com"],
+          loc: "Rio de Janeiro, RJ · Híbrido",
+          mod: "Rio de Janeiro",
+          tipo: "Júnior",
+          score: 81,
+          stack: ["React", "Node.js", "TypeScript"],
+          why: "Boa aderência no front-end. Pede 1 ano de experiência com Node, o que pesa um pouco na nota.",
+          url: "https://example.com/3",
+          status: "nova",
+        },
+        {
+          id: 4,
+          t: "Estágio em Desenvolvimento Web",
+          c: "Studio Pedra Azul",
+          portais: ["Catho"],
+          loc: "Niterói, RJ · Presencial",
+          mod: "Niterói",
+          tipo: "Estágio",
+          score: 74,
+          stack: ["JavaScript", "HTML/CSS", "Git"],
+          why: "Perto de casa e aceita iniciante. A stack é básica e pode limitar o aprendizado.",
+          url: "https://example.com/4",
+          status: "nova",
+        },
+        {
+          id: 5,
+          t: "Analista de Dados Júnior",
+          c: "Orla Seguros",
+          portais: ["Indeed", "Gupy"],
+          loc: "Remoto",
+          tipo: "Júnior",
+          score: 69,
+          stack: ["Power BI", "SQL", "Excel"],
+          why: "SQL combina, mas o foco em BI e Power BI foge da sua trilha principal.",
+          url: "https://example.com/5",
+          status: "nova",
+        },
+        {
+          id: 6,
+          t: "Desenvolvedor Java Júnior",
+          c: "Grupo Tamoios",
+          portais: ["Vagas.com"],
+          loc: "Rio de Janeiro, RJ · Presencial",
+          mod: "Rio de Janeiro",
+          tipo: "Júnior",
+          score: 52,
+          stack: ["Java", "Spring", "Oracle"],
+          why: "Stack diferente da sua, 5 dias presenciais no Centro e salário abaixo da faixa que você definiu.",
+          url: "https://example.com/6",
+          status: "nova",
+        },
+        {
+          id: 7,
+          t: "Estágio em QA e Automação",
+          c: "Ponte Digital",
+          portais: ["LinkedIn"],
+          loc: "Remoto",
+          tipo: "Estágio",
+          score: 63,
+          stack: ["Cypress", "JavaScript", "Jira"],
+          why: "Aceita iniciantes e é remota. A área de testes é um desvio em relação ao seu objetivo de backend.",
+          url: "https://example.com/7",
+          status: "salva",
+        },
+        {
+          id: 8,
+          t: "Desenvolvedor Python Júnior",
+          c: "Maré Tech",
+          portais: ["LinkedIn", "Gupy"],
+          loc: "Remoto",
+          tipo: "Júnior",
+          score: 90,
+          stack: ["Python", "Django", "AWS"],
+          why: "Alta aderência a Python e Django. Já entrou na fase de triagem, aguardando retorno.",
+          url: "https://example.com/8",
+          status: "aplicada",
+        },
+        {
+          id: 9,
+          t: "Desenvolvedor Backend Júnior",
+          c: "Rota Logística",
+          portais: ["Indeed", "LinkedIn"],
+          loc: "Remoto",
+          tipo: "Júnior",
+          score: 77,
+          stack: ["Python", "SQL"],
+          why: "Boa aderência em Python e SQL.",
+          url: "https://example.com/9",
+          status: "aplicada",
+        },
+        {
+          id: 10,
+          t: "Estágio em Desenvolvimento Python",
+          c: "Farol Soluções",
+          portais: ["LinkedIn", "Gupy"],
+          loc: "Niterói, RJ · Híbrido",
+          mod: "Niterói",
+          tipo: "Estágio",
+          score: 85,
+          stack: ["Python", "Git"],
+          why: "Na sua cidade e com a sua stack.",
+          url: "https://example.com/10",
+          status: "entrevista",
+        },
+        {
+          id: 11,
+          t: "Desenvolvedor Júnior Node.js",
+          c: "Cais Sistemas",
+          portais: ["Gupy"],
+          loc: "Remoto",
+          tipo: "Júnior",
+          score: 66,
+          stack: ["Node.js", "SQL"],
+          why: "Parcialmente aderente.",
+          url: "https://example.com/11",
+          status: "encerrada",
+        },
+      ];
+      var view = "fila",
+        last = null,
+        timer = null,
+        sel = null,
+        NOTES = {};
+      var KW = [
+        "Python",
+        "FastAPI",
+        "Django",
+        "SQL",
+        "PostgreSQL",
+        "Docker",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "AWS",
+        "Git",
+        "JavaScript",
+        "Airflow",
+      ];
+      var KRE = new RegExp(
+        "\\b(" + KW.join("|").replace(/\./g, "\\.") + ")(?![A-Za-z])",
+        "g",
+      );
+      function reEsc(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+      function hl(s, x) {
+        var miss = x
+          ? x.req
+              .concat(x.dif)
+              .filter(function (r) {
+                return !r[1];
+              })
+              .map(function (r) {
+                return r[0];
+              })
+          : [];
+        var all = KW.concat(miss).sort(function (a, b) {
+          return b.length - a.length;
+        });
+        if (!all.length) return s;
+        var re = new RegExp(
+          "\\b(" + all.map(reEsc).join("|") + ")(?![A-Za-z])",
+          "g",
+        );
+        return s.replace(re, function (m) {
+          return (
+            '<mark class="' +
+            (miss.indexOf(m) >= 0 ? "r" : "g") +
+            '">' +
+            m +
+            "</mark>"
+          );
+        });
+      }
+      var HOST = {
+        LinkedIn: "linkedin.com/jobs",
+        Gupy: "gupy.io",
+        Indeed: "br.indeed.com",
+        "Vagas.com": "vagas.com.br",
+        Catho: "catho.com.br",
+      };
+      var DET = {
+        1: {
+          req: [
+            ["Python", 1],
+            ["FastAPI", 1],
+            ["SQL", 1],
+            ["Git", 1],
+          ],
+          dif: [
+            ["Docker", 1],
+            ["AWS", 0],
+          ],
+          sen: "Júnior de fato: aceita até 1 ano de experiência ou projetos próprios. Sem liderança técnica.",
+          sal: "R$ 4.500 a R$ 6.000",
+          al: [
+            [0, "Stack compatível com seu perfil"],
+            [0, "Aceita portfólio no lugar de experiência"],
+          ],
+          desc: [
+            "Buscamos pessoa desenvolvedora para construir APIs em Python e FastAPI sobre PostgreSQL, com deploy em Docker.",
+            "Você trabalhará com revisão de código e testes automatizados. Diferencial: noções de AWS.",
+          ],
+        },
+        2: {
+          req: [
+            ["SQL", 1],
+            ["Python", 1],
+            ["Cursando TI ou áreas afins", 1],
+          ],
+          dif: [
+            ["Airflow", 0],
+            ["Cloud", 0],
+          ],
+          sen: "Estágio real, com mentoria. Não cobra experiência prévia.",
+          sal: "Bolsa de R$ 2.400",
+          al: [
+            [0, "Stack compatível com seu perfil"],
+            [1, "3 dias presenciais por semana em Niterói"],
+          ],
+          desc: [
+            "Apoie o time de dados na construção de pipelines e consultas em SQL e Python.",
+            "Você aprenderá a orquestrar rotinas com Airflow e a documentar modelos de dados.",
+          ],
+        },
+        3: {
+          req: [
+            ["React", 1],
+            ["Node.js", 1],
+            ["TypeScript", 1],
+            ["1 ano de experiência", 0],
+          ],
+          dif: [
+            ["AWS", 0],
+            ["Testes automatizados", 0],
+          ],
+          sen: "Júnior com tendência a pleno: espera autonomia e entregas sem acompanhamento próximo.",
+          sal: null,
+          al: [
+            [1, "Pede experiência prévia"],
+            [1, "Salário não informado"],
+          ],
+          desc: [
+            "Time de pagamentos busca pessoa full stack para evoluir o app em React e as APIs em Node.js com TypeScript.",
+            "Esperamos experiência comprovada de 1 ano e boa comunicação com o produto.",
+          ],
+        },
+        4: {
+          req: [
+            ["JavaScript", 1],
+            ["HTML e CSS", 1],
+            ["Git", 1],
+          ],
+          dif: [["React", 1]],
+          sen: "Estágio com tarefas simples de manutenção de sites.",
+          sal: "Bolsa de R$ 1.800",
+          al: [
+            [1, "Presencial 5 dias por semana"],
+            [1, "Stack básica, aprendizado limitado"],
+          ],
+          desc: [
+            "Ajude o estúdio a manter sites de clientes em JavaScript, HTML e CSS.",
+            "Conhecer React é um diferencial. Escritório em Niterói.",
+          ],
+        },
+        5: {
+          req: [
+            ["SQL", 1],
+            ["Power BI", 0],
+            ["Excel avançado", 0],
+          ],
+          dif: [["Python", 1]],
+          sen: "Júnior. Foco em relatórios e dashboards, pouca engenharia.",
+          sal: "R$ 3.800 a R$ 4.800",
+          al: [[1, "Foco em BI, fora da sua trilha principal"]],
+          desc: [
+            "Monte dashboards em Power BI e consultas em SQL para as áreas de risco e vendas.",
+            "Python para automação é um diferencial.",
+          ],
+        },
+        6: {
+          req: [
+            ["Java", 0],
+            ["Spring", 0],
+            ["Oracle", 0],
+            ["1 ano com Java", 0],
+          ],
+          dif: [["Docker", 1]],
+          sen: "Júnior no título, mas exige experiência prévia com Java.",
+          sal: "R$ 2.900",
+          al: [
+            [1, "Pede experiência prévia"],
+            [1, "Presencial 5 dias no Centro"],
+            [1, "Salário abaixo da sua faixa"],
+          ],
+          desc: [
+            "Manutenção de sistemas internos em Java e Spring sobre banco Oracle.",
+            "Conhecer Docker é um diferencial.",
+          ],
+        },
+        7: {
+          req: [
+            ["JavaScript", 1],
+            ["Cypress", 0],
+            ["Jira", 1],
+          ],
+          dif: [["Git", 1]],
+          sen: "Estágio com treinamento em testes automatizados.",
+          sal: "Bolsa de R$ 2.200",
+          al: [
+            [0, "Vaga 100% remota"],
+            [1, "Área de testes foge do seu objetivo de backend"],
+          ],
+          desc: [
+            "Escreva testes end-to-end com Cypress e JavaScript e registre bugs no Jira.",
+            "Uso de Git no fluxo diário do time.",
+          ],
+        },
+        8: {
+          req: [
+            ["Python", 1],
+            ["Django", 1],
+            ["SQL", 1],
+          ],
+          dif: [
+            ["AWS", 0],
+            ["Docker", 1],
+          ],
+          sen: "Júnior real, com onboarding estruturado e par técnico.",
+          sal: "R$ 5.000 a R$ 6.500",
+          al: [
+            [0, "Stack compatível com seu perfil"],
+            [0, "Você já se candidatou"],
+          ],
+          desc: [
+            "Desenvolva funcionalidades em Django e Python para a plataforma de logística.",
+            "Deploy em AWS com Docker. Conhecer SQL é obrigatório.",
+          ],
+        },
+      };
+      function li(a) {
+        return a
+          .map(function (r) {
+            return (
+              '<li class="' +
+              (r[1] ? "own" : "miss") +
+              '">' +
+              (r[1] ? "✓ " : "✗ ") +
+              esc(r[0]) +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+      function renderDetail() {
+        var d = $("detail"),
+          j = JOBS.filter(function (x) {
+            return x.id === sel;
+          })[0];
+        if (!j || j.status === "descartada") {
+          sel = null;
+          d.hidden = true;
+          d.dataset.k = "";
+          document.body.classList.remove("dopen");
+          return;
+        }
+        document.body.classList.add("dopen");
+        d.hidden = false;
+        var k = j.id + j.status;
+        if (d.dataset.k === k) return;
+        d.dataset.k = k;
+        var x = DET[j.id] || {
+          al: [],
+          req: [],
+          dif: [],
+          sen: "Sem análise",
+          sal: null,
+          desc: ["Descrição não disponível."],
+        };
+        d.innerHTML =
+          '<div class="dh"><button class="btn" data-close="1">Fechar</button></div>' +
+          '<div class="top"><div class="score ' +
+          cls(j.score) +
+          '"><b>' +
+          j.score +
+          "</b><span>nota da IA</span></div><div><h2>" +
+          j.t +
+          '</h2><div class="meta">' +
+          j.c +
+          " · " +
+          j.loc +
+          " · " +
+          j.tipo +
+          "</div></div></div>" +
+          '<h3>Alertas</h3><ul class="al">' +
+          x.al
+            .map(function (a) {
+              return (
+                '<li class="' +
+                (a[0] ? "w" : "") +
+                '">' +
+                (a[0] ? "Atenção: " : "Bom sinal: ") +
+                a[1] +
+                "</li>"
+              );
+            })
+            .join("") +
+          "</ul>" +
+          '<h3>Resumo da IA</h3><div class="two"><div><h4>Obrigatórios</h4><ul class="sk">' +
+          li(x.req) +
+          '</ul></div><div><h4>Diferenciais</h4><ul class="sk">' +
+          li(x.dif) +
+          "</ul></div></div>" +
+          "<p><b>Senioridade real:</b> " +
+          x.sen +
+          "</p><p><b>Faixa salarial:</b> " +
+          (x.sal || "Não informada") +
+          "</p>" +
+          '<h3>Candidatar-se por</h3><ul class="links">' +
+          j.portais
+            .map(function (p) {
+              return (
+                '<li><span class="badge">' +
+                p +
+                '</span><span class="host">' +
+                HOST[p] +
+                '</span><a class="btn p" href="' +
+                j.url +
+                "?via=" +
+                p +
+                '" target="_blank" rel="noopener">Candidatar-se</a></li>'
+              );
+            })
+            .join("") +
+          "</ul>" +
+          '<h3>Descrição completa</h3><div class="desc">' +
+          x.desc
+            .map(function (p) {
+              return "<p>" + hl(p, x) + "</p>";
+            })
+            .join("") +
+          "</div>" +
+          '<h3>Minhas anotações</h3><textarea id="notes" rows="4" placeholder="Contato, prazo, dúvidas para a entrevista"></textarea>' +
+          '<div class="actions dact"><button class="btn' +
+          (j.status === "salva" ? " on" : "") +
+          '" data-a="salva" data-id="' +
+          j.id +
+          '">' +
+          (j.status === "salva" ? "Salva" : "Salvar") +
+          '</button><button class="btn" data-a="aplicada" data-id="' +
+          j.id +
+          '">' +
+          (j.status === "aplicada" ? "Aplicada" : "Marcar como aplicada") +
+          '</button><button class="btn d" data-a="descartada" data-id="' +
+          j.id +
+          '">Descartar</button></div>';
+        d.querySelector("#notes").value = NOTES[j.id] || "";
+      }
+      var $ = function (i) {
+        return document.getElementById(i);
+      };
+      function cls(s) {
+        return s >= 80 ? "hi" : s >= 60 ? "mid" : "lo";
+      }
+      function modOf(j) {
+        return j.mod || j.loc;
+      }
+      function match(j) {
+        var q = $("q").value.trim().toLowerCase(),
+          m = $("mod").value,
+          t = $("tipo").value,
+          p = $("portal").value,
+          n = +$("min").value;
+        if (
+          view === "fila"
+            ? j.status !== "nova" && j.status !== "salva"
+            : j.status !== view
+        )
+          return false;
+        if (view === "fila" && j.status === "descartada") return false;
+        if (
+          q &&
+          (j.t + " " + j.c + " " + j.stack.join(" ")).toLowerCase().indexOf(q) <
+            0
+        )
+          return false;
+        if (m && modOf(j) !== m && j.loc.indexOf(m) !== 0) return false;
+        if (t && j.tipo !== t) return false;
+        if (p && j.portais.indexOf(p) < 0) return false;
+        return j.score >= n;
+      }
+      function render() {
+        renderDetail();
+        if (location.hash === "#candidaturas") renderPipe();
+        $("minv").textContent = $("min").value;
+        var L = JOBS.filter(match).sort(function (a, b) {
+          return b.score - a.score;
+        });
+        var nNovas = JOBS.filter(function (j) {
+          return j.status === "nova";
+        }).length;
+        $("sub").textContent = nNovas + " vagas novas na fila";
+        $("count").textContent =
+          L.length + (L.length === 1 ? " vaga" : " vagas");
+        if (!L.length) {
+          $("list").innerHTML =
+            '<div class="empty">Nenhuma vaga com esses filtros. Reduza a nota mínima ou limpe a busca.</div>';
+          return;
+        }
+        $("list").innerHTML = L.map(function (j) {
+          return (
+            '<article class="card' +
+            (j.id === sel ? " sel" : "") +
+            '" data-id="' +
+            j.id +
+            '" tabindex="0"><div class="score ' +
+            cls(j.score) +
+            '"><b>' +
+            j.score +
+            '</b><span>nota da IA</span></div><div class="body">' +
+            "<h2>" +
+            j.t +
+            '</h2><div class="meta">' +
+            j.c +
+            " · " +
+            j.loc +
+            " · " +
+            j.tipo +
+            (j.status === "salva" ? ' · <span class="tag">Salva</span>' : "") +
+            "</div>" +
+            '<div class="badges">' +
+            j.portais
+              .map(function (p) {
+                return '<span class="badge">' + p + "</span>";
+              })
+              .join("") +
+            "</div>" +
+            '<div class="stack">' +
+            j.stack
+              .map(function (s) {
+                return '<span class="chip">' + s + "</span>";
+              })
+              .join("") +
+            "</div>" +
+            '<p class="why">' +
+            j.why +
+            "</p>" +
+            '<div class="actions"><a class="btn p" href="' +
+            j.url +
+            '" target="_blank" rel="noopener">Abrir vaga</a>' +
+            '<button class="btn' +
+            (j.status === "salva" ? " on" : "") +
+            '" data-a="salva" data-id="' +
+            j.id +
+            '">' +
+            (j.status === "salva" ? "Salva" : "Salvar") +
+            "</button>" +
+            '<button class="btn" data-a="aplicada" data-id="' +
+            j.id +
+            '">' +
+            (j.status === "aplicada" ? "Aplicada" : "Marcar como aplicada") +
+            "</button>" +
+            '<button class="btn d" data-a="descartada" data-id="' +
+            j.id +
+            '">Descartar</button></div></div></article>'
+          );
+        }).join("");
+      }
+      function toast(msg) {
+        $("tmsg").textContent = msg;
+        $("toast").hidden = false;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          $("toast").hidden = true;
+        }, 5000);
+      }
+      function onAct(e) {
+        if (e.target.closest("[data-close]")) {
+          sel = null;
+          render();
+          return;
+        }
+        var b = e.target.closest("button[data-a]");
+        if (!b) {
+          var c = e.target.closest(".card");
+          if (c && !e.target.closest("a")) {
+            sel = +c.dataset.id;
+            render();
+            var dd = $("detail");
+            if (dd.scrollTo) dd.scrollTo(0, 0);
+          }
+          return;
+        }
+        var j = JOBS.filter(function (x) {
+          return x.id == b.dataset.id;
+        })[0];
+        last = { j: j, prev: j.status };
+        var a = b.dataset.a;
+        j.status = a === "salva" && j.status === "salva" ? "nova" : a;
+        toast(
+          a === "descartada"
+            ? "Vaga descartada"
+            : a === "aplicada"
+              ? "Marcada como aplicada"
+              : j.status === "salva"
+                ? "Vaga salva"
+                : "Removida das salvas",
+        );
+        render();
+      }
+      $("list").addEventListener("click", onAct);
+      $("detail").addEventListener("click", onAct);
+      $("list").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target.classList.contains("card")) {
+          sel = +e.target.dataset.id;
+          render();
+        }
+      });
+      $("detail").addEventListener("input", function (e) {
+        if (e.target.id === "notes") NOTES[sel] = e.target.value;
+      });
+      $("undo").addEventListener("click", function () {
+        if (last) {
+          last.j.status = last.prev;
+          last = null;
+          $("toast").hidden = true;
+          render();
+        }
+      });
+      ["q", "mod", "tipo", "portal", "min"].forEach(function (i) {
+        $(i).addEventListener("input", render);
+      });
+      document.querySelectorAll(".tab").forEach(function (t) {
+        t.addEventListener("click", function () {
+          view = t.dataset.view;
+          document.querySelectorAll(".tab").forEach(function (x) {
+            x.setAttribute("aria-pressed", x === t);
+          });
+          render();
+        });
+      });
+      var COLS = [
+        ["salva", "Salvas"],
+        ["aplicada", "Aplicadas"],
+        ["entrevista", "Entrevista / Teste"],
+        ["encerrada", "Encerradas / Rejeitadas"],
+      ];
+      var COLL = {};
+      var PIPE = {
+        8: {
+          ap: 6,
+          via: "Gupy",
+          note: "Triagem inicial feita. Aguardando retorno do RH.",
+        },
+        9: {
+          ap: 16,
+          via: "Indeed",
+          note: "Sem resposta até agora. Vale um follow-up no LinkedIn.",
+        },
+        10: {
+          ap: 9,
+          via: "LinkedIn",
+          note: "Teste técnico em Python na quinta, 14h. Revisar listas, dicionários e funções.",
+        },
+        11: {
+          ap: 21,
+          via: "Gupy",
+          note: "Rejeitada: pediam 2 anos de experiência com Node.js.",
+        },
+      };
+      function P(j) {
+        var p = PIPE[j.id];
+        if (!p)
+          p = PIPE[j.id] = {
+            ap: j.status === "salva" ? null : 0,
+            via: j.portais[0],
+            note: "",
+          };
+        return p;
+      }
+      function esc(s) {
+        return s
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+      function pcard(j) {
+        var p = P(j),
+          applied = j.status !== "salva",
+          stale = j.status === "aplicada" && p.ap >= 14,
+          c = !!COLL[j.id];
+        return (
+          '<article class="pc' +
+          (j.id === sel ? " sel" : "") +
+          '"><div class="ph" draggable="true" data-drag="' +
+          j.id +
+          '"><h3><button class="cbtn" data-col="' +
+          j.id +
+          '" aria-expanded="' +
+          !c +
+          '"><span aria-hidden="true">' +
+          (c ? "▸" : "▾") +
+          "</span> " +
+          j.t +
+          '</button></h3><span class="cmp" title="Compatibilidade com a vaga" aria-label="Compatibilidade ' +
+          j.score +
+          ' de 100">' +
+          j.score +
+          '%</span><button class="ico" data-det="' +
+          j.id +
+          '" title="Ver detalhes da vaga" aria-label="Ver detalhes da vaga">ⓘ</button></div><div class="meta">' +
+          j.c +
+          " · " +
+          j.loc +
+          "</div>" +
+          (applied
+            ? '<div class="when">' +
+              (p.ap === 0
+                ? "Aplicada hoje"
+                : "Aplicada há " + p.ap + (p.ap === 1 ? " dia" : " dias")) +
+              "</div>"
+            : '<div class="when">Ainda não aplicada</div>') +
+          (stale
+            ? '<div class="tagw">Sem resposta há mais de 14 dias</div>'
+            : "") +
+          (c
+            ? ""
+            : '<div class="pbody">' +
+              (applied
+                ? '<label>Enviada por<select data-id="' +
+                  j.id +
+                  '" data-f="via">' +
+                  j.portais
+                    .map(function (x) {
+                      return (
+                        "<option" +
+                        (x === p.via ? " selected" : "") +
+                        ">" +
+                        x +
+                        "</option>"
+                      );
+                    })
+                    .join("") +
+                  "</select></label>"
+                : "") +
+              '<label>Anotações da etapa<textarea rows="3" data-id="' +
+              j.id +
+              '" data-f="note" placeholder="Contato, prazo, próximos passos">' +
+              esc(p.note) +
+              "</textarea></label></div>") +
+          "</article>"
+        );
+      }
+      function renderPipe() {
+        var pj = JOBS.filter(function (j) {
+          return COLS.some(function (c) {
+            return c[0] === j.status;
+          });
+        });
+        $("sub").textContent =
+          pj.filter(function (j) {
+            return j.status === "aplicada" || j.status === "entrevista";
+          }).length + " em andamento";
+        $("v-pipe").innerHTML =
+          '<div class="tools"><button class="btn" data-allcol="1">Recolher todos</button><button class="btn" data-allcol="0">Expandir todos</button><span class="sub">Arraste o título de um card para outra coluna para mudar de etapa.</span></div><div class="board">' +
+          COLS.map(function (c) {
+            var L = pj.filter(function (j) {
+              return j.status === c[0];
+            });
+            return (
+              '<section class="col" data-st="' +
+              c[0] +
+              '" aria-label="' +
+              c[1] +
+              '"><h2>' +
+              c[1] +
+              '<span class="n">' +
+              L.length +
+              "</span></h2>" +
+              (L.length
+                ? L.map(pcard).join("")
+                : '<div class="none">Nenhuma vaga nesta etapa</div>') +
+              "</section>"
+            );
+          }).join("") +
+          "</div>";
+      }
+      $("v-pipe").addEventListener("click", function (e) {
+        var cb = e.target.closest("[data-col]");
+        if (cb) {
+          COLL[cb.dataset.col] = !COLL[cb.dataset.col];
+          renderPipe();
+          return;
+        }
+        var ab = e.target.closest("[data-allcol]");
+        if (ab) {
+          var all = ab.dataset.allcol === "1";
+          JOBS.forEach(function (j) {
+            COLL[j.id] = all;
+          });
+          renderPipe();
+          return;
+        }
+        var b = e.target.closest("[data-det]");
+        if (!b) return;
+        sel = +b.dataset.det;
+        $("detail").dataset.k = "";
+        renderDetail();
+        renderPipe();
+        $("detail").scrollTop = 0;
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && sel) {
+          sel = null;
+          render();
+        }
+      });
+      var dragId = null;
+      $("v-pipe").addEventListener("dragstart", function (e) {
+        var h = e.target.closest && e.target.closest("[data-drag]");
+        if (!h) return;
+        dragId = +h.dataset.drag;
+        var c = h.closest(".pc");
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(dragId));
+        if (c) {
+          e.dataTransfer.setDragImage(c, 16, 16);
+          c.classList.add("drag");
+        }
+      });
+      $("v-pipe").addEventListener("dragend", function () {
+        dragId = null;
+        document.querySelectorAll(".drag,.over").forEach(function (x) {
+          x.classList.remove("drag", "over");
+        });
+      });
+      $("v-pipe").addEventListener("dragover", function (e) {
+        var col = e.target.closest(".col");
+        if (!col || dragId === null) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        document.querySelectorAll(".over").forEach(function (x) {
+          if (x !== col) x.classList.remove("over");
+        });
+        col.classList.add("over");
+      });
+      $("v-pipe").addEventListener("drop", function (e) {
+        var col = e.target.closest(".col");
+        if (!col || dragId === null) return;
+        e.preventDefault();
+        var j = JOBS.filter(function (x) {
+            return x.id === dragId;
+          })[0],
+          st = col.dataset.st;
+        dragId = null;
+        if (j && j.status !== st) {
+          var p = P(j);
+          j.status = st;
+          if (st !== "salva" && p.ap === null) p.ap = 0;
+        }
+        renderPipe();
+        renderDetail();
+      });
+      $("v-pipe").addEventListener("change", function (e) {
+        var t = e.target,
+          j = JOBS.filter(function (x) {
+            return x.id == t.dataset.id;
+          })[0];
+        if (!j) return;
+        var p = P(j);
+        if (t.dataset.f === "st") {
+          j.status = t.value;
+          if (t.value !== "salva" && p.ap === null) p.ap = 0;
+          renderPipe();
+          renderDetail();
+        } else if (t.dataset.f === "via") p.via = t.value;
+      });
+      $("v-pipe").addEventListener("input", function (e) {
+        var t = e.target;
+        if (t.dataset.f !== "note") return;
+        var j = JOBS.filter(function (x) {
+          return x.id == t.dataset.id;
+        })[0];
+        if (j) P(j).note = t.value;
+      });
+      function route() {
+        var p = location.hash === "#candidaturas";
+        $("v-rank").hidden = p;
+        $("v-pipe").hidden = !p;
+        $("h1").textContent = p ? "Minhas candidaturas" : "Ranking de vagas";
+        document.querySelector(".wrap").classList.toggle("wide", p);
+        document.querySelectorAll("nav a").forEach(function (a) {
+          if (a.getAttribute("href") === (p ? "#candidaturas" : "#ranking"))
+            a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+        if (p) renderPipe();
+        else {
+          $("detail").dataset.k = "";
+          render();
+        }
+      }
+      var PLAT = [
+        { n: "LinkedIn", s: "exp", t: "há 2 dias", novas: 0 },
+        { n: "Gupy", s: "ok", t: "hoje, 06:00", novas: 14 },
+        { n: "Indeed", s: "ok", t: "hoje, 06:02", novas: 9 },
+        {
+          n: "Catho",
+          s: "err",
+          t: "ontem, 06:03",
+          novas: 0,
+          msg: "Tempo esgotado ao carregar a lista de vagas.",
+        },
+        { n: "Programathor", s: "ok", t: "hoje, 06:04", novas: 3 },
+      ];
+      var LOG = [
+          "06:04 Programathor: 3 vagas novas",
+          "06:03 Catho: falhou, tempo esgotado",
+          "06:02 Indeed: 9 vagas novas, 4 duplicadas",
+          "06:00 Gupy: 14 vagas novas, 6 duplicadas",
+          "06:00 LinkedIn: ignorada, sessão expirada",
+        ],
+        running = false,
+        dirty = false;
+      var CFG = {
+        w: {
+          Estágio: 8,
+          Remoto: 7,
+          Híbrido: 5,
+          Niterói: 9,
+          "Rio de Janeiro": 6,
+        },
+        stack: KW.slice(),
+        up: ["júnior", "aceita iniciante", "mentoria"],
+        down: ["pleno", "sênior", "5 anos de experiência", "presencial 5 dias"],
+      };
+      var SL = {
+        ok: ["✓", "Funcionando", "ok"],
+        exp: ["!", "Sessão expirada", "bad"],
+        err: ["!", "Erro na última execução", "bad"],
+        run: ["…", "Coletando", ""],
+      };
+      function now() {
+        var d = new Date();
+        return (
+          ("0" + d.getHours()).slice(-2) +
+          ":" +
+          ("0" + d.getMinutes()).slice(-2)
+        );
+      }
+      function updSub() {
+        if (location.hash !== "#configuracoes") return;
+        var n = PLAT.filter(function (p) {
+          return p.s === "exp" || p.s === "err";
+        }).length;
+        $("sub").textContent = n
+          ? n +
+            (n === 1 ? " plataforma com problema" : " plataformas com problema")
+          : "Tudo funcionando";
+      }
+      function renderColeta() {
+        var ex = PLAT.filter(function (p) {
+          return p.s === "exp";
+        });
+        $("cfg-coleta").innerHTML =
+          '<div class="sec"><div class="hd"><div><h2>Coleta de vagas</h2><div class="sub">Roda automaticamente todos os dias às 06:00.</div></div><button class="btn p" id="runbtn"' +
+          (running ? " disabled" : "") +
+          ">" +
+          (running ? "Coletando…" : "Rodar coleta agora") +
+          "</button></div>" +
+          (ex.length
+            ? '<div class="alert" role="alert"><b>' +
+              (ex.length === 1
+                ? "Sessão expirada em " + ex[0].n
+                : "Sessões expiradas") +
+              ".</b> A coleta dessa plataforma fica parada até você colar um novo cookie.</div>"
+            : "") +
+          PLAT.map(function (p) {
+            var s = SL[p.s];
+            return (
+              '<div class="plat"><b>' +
+              p.n +
+              '</b><span class="st ' +
+              s[2] +
+              '">' +
+              s[0] +
+              " " +
+              s[1] +
+              '</span><span class="sub">Última coleta: ' +
+              p.t +
+              " · " +
+              p.novas +
+              " novas</span>" +
+              (p.s === "err"
+                ? '<span class="sub" style="flex-basis:100%">' +
+                  p.msg +
+                  "</span>"
+                : "") +
+              (p.s === "exp"
+                ? '<div class="addrow"><input type="password" placeholder="Cole o novo cookie" data-ck="' +
+                  p.n +
+                  '" aria-label="Novo cookie do ' +
+                  p.n +
+                  '"><button class="btn" data-renew="' +
+                  p.n +
+                  '">Salvar sessão</button></div>'
+                : "") +
+              "</div>"
+            );
+          }).join("") +
+          '<h3>Últimas execuções</h3><ul class="log" aria-live="polite">' +
+          LOG.map(function (l) {
+            return "<li>" + l + "</li>";
+          }).join("") +
+          "</ul></div>";
+      }
+      function runColeta() {
+        if (running) return;
+        running = true;
+        PLAT.forEach(function (p) {
+          p.prev = p.s;
+          p.s = "run";
+        });
+        renderColeta();
+        PLAT.forEach(function (p, i) {
+          setTimeout(
+            function () {
+              var h = now();
+              if (p.prev === "exp") {
+                p.s = "exp";
+                LOG.unshift(h + " " + p.n + ": ignorada, sessão expirada");
+              } else {
+                p.s = "ok";
+                p.t = "hoje, " + h;
+                p.novas = [0, 3, 2, 4, 1][i];
+                LOG.unshift(h + " " + p.n + ": " + p.novas + " vagas novas");
+              }
+              LOG = LOG.slice(0, 8);
+              if (i === PLAT.length - 1) running = false;
+              renderColeta();
+              updSub();
+            },
+            700 * (i + 1),
+          );
+        });
+      }
+      function tagsHtml(k, label, hint) {
+        return (
+          "<h3>" +
+          label +
+          '</h3><div class="sub">' +
+          hint +
+          '</div><div class="tg">' +
+          CFG[k]
+            .map(function (t, i) {
+              return (
+                '<span class="chip">' +
+                esc(t) +
+                '<button data-rm="' +
+                k +
+                "|" +
+                i +
+                '" aria-label="Remover ' +
+                esc(t) +
+                '">×</button></span>'
+              );
+            })
+            .join("") +
+          '</div><div class="addrow"><input data-new="' +
+          k +
+          '" placeholder="Adicionar termo" aria-label="Adicionar em ' +
+          label +
+          '"><button class="btn" data-add="' +
+          k +
+          '">Adicionar</button></div>'
+        );
+      }
+      function cfgMsg() {
+        $("cfgmsg").textContent = dirty ? "Alterações não salvas" : "";
+      }
+      function renderCrit() {
+        $("cfg-crit").innerHTML =
+          '<div class="sec"><div class="hd"><div><h2>Critérios do perfil</h2><div class="sub">Peso de 0 a 10: quanto maior, mais a vaga sobe no ranking.</div></div></div><div class="cg"><div><h3 style="margin-top:0">Pesos de prioridade</h3>' +
+          Object.keys(CFG.w)
+            .map(function (k) {
+              return (
+                '<label class="wt"><span>' +
+                k +
+                '</span><input type="range" min="0" max="10" value="' +
+                CFG.w[k] +
+                '" data-w="' +
+                k +
+                '"><output>' +
+                CFG.w[k] +
+                "</output></label>"
+              );
+            })
+            .join("") +
+          "</div><div>" +
+          tagsHtml(
+            "stack",
+            "Minha stack",
+            "Aumentam a nota e ficam destacadas nas vagas.",
+          ) +
+          '</div></div><div class="cg"><div>' +
+          tagsHtml(
+            "up",
+            "Termos a priorizar",
+            "A IA sobe a nota quando encontra estes termos.",
+          ) +
+          "</div><div>" +
+          tagsHtml(
+            "down",
+            "Termos a penalizar",
+            "A IA reduz a nota quando encontra estes termos.",
+          ) +
+          '</div></div><div class="actions" style="margin-top:18px"><button class="btn p" id="savecfg">Salvar critérios</button><span class="sub" id="cfgmsg" role="status"></span></div></div>';
+        cfgMsg();
+      }
+      function addTerm(k) {
+        var i = document.querySelector('[data-new="' + k + '"]'),
+          v = i.value.trim();
+        if (
+          v &&
+          CFG[k]
+            .map(function (x) {
+              return x.toLowerCase();
+            })
+            .indexOf(v.toLowerCase()) < 0
+        ) {
+          CFG[k].push(v);
+          dirty = true;
+        }
+        renderCrit();
+        document.querySelector('[data-new="' + k + '"]').focus();
+      }
+      $("v-cfg").addEventListener("click", function (e) {
+        var t = e.target.closest("button");
+        if (!t) return;
+        if (t.id === "runbtn") runColeta();
+        else if (t.dataset.renew) {
+          var inp = document.querySelector(
+            '[data-ck="' + t.dataset.renew + '"]',
+          );
+          if (!inp.value.trim()) {
+            inp.focus();
+            return;
+          }
+          var p = PLAT.filter(function (x) {
+            return x.n === t.dataset.renew;
+          })[0];
+          p.s = "ok";
+          LOG.unshift(now() + " " + p.n + ": sessão renovada");
+          LOG = LOG.slice(0, 8);
+          renderColeta();
+          updSub();
+        } else if (t.dataset.rm) {
+          var a = t.dataset.rm.split("|");
+          CFG[a[0]].splice(+a[1], 1);
+          dirty = true;
+          renderCrit();
+        } else if (t.dataset.add) addTerm(t.dataset.add);
+        else if (t.id === "savecfg") {
+          KW = CFG.stack.slice();
+          KRE = KW.length
+            ? new RegExp(
+                "\\b(" +
+                  KW.map(function (s) {
+                    return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                  }).join("|") +
+                  ")(?![A-Za-z])",
+                "g",
+              )
+            : /(?!)/g;
+          dirty = false;
+          $("cfgmsg").textContent =
+            "Critérios salvos. A próxima coleta usa os novos pesos.";
+        }
+      });
+      $("v-cfg").addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && e.target.dataset.new)
+          addTerm(e.target.dataset.new);
+      });
+      $("v-cfg").addEventListener("input", function (e) {
+        var t = e.target;
+        if (!t.dataset.w) return;
+        CFG.w[t.dataset.w] = +t.value;
+        t.parentNode.querySelector("output").textContent = t.value;
+        dirty = true;
+        cfgMsg();
+      });
+      function route2() {
+        if (location.hash !== "#configuracoes") {
+          $("v-cfg").hidden = true;
+          route();
+          return;
+        }
+        sel = null;
+        renderDetail();
+        $("v-rank").hidden = true;
+        $("v-pipe").hidden = true;
+        $("v-cfg").hidden = false;
+        $("h1").textContent = "Configurações e coleta";
+        document.querySelector(".wrap").classList.remove("wide");
+        document.querySelectorAll("nav a").forEach(function (a) {
+          if (a.getAttribute("href") === "#configuracoes")
+            a.setAttribute("aria-current", "page");
+          else a.removeAttribute("aria-current");
+        });
+        renderColeta();
+        renderCrit();
+        updSub();
+      }
+      window.addEventListener("hashchange", route2);
+      route2();
+    </script>
+  </body>
+</html>
